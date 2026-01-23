@@ -8,7 +8,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 from pathlib import Path
 import json
-import time
+
 import statistics
 from datetime import datetime
 
@@ -114,28 +114,6 @@ st.markdown("""
         background: linear-gradient(180deg, #0a0a0a 0%, #1a0a0a 100%);
     }
 
-    /* YouTube-style play/pause button */
-    [data-testid="stButton"] button[kind="secondary"] {
-        background-color: transparent !important;
-        border: none !important;
-        border-radius: 50% !important;
-        width: 44px !important;
-        height: 44px !important;
-        padding: 0 !important;
-        font-size: 20px !important;
-        display: flex !important;
-        align-items: center !important;
-        justify-content: center !important;
-        transition: background-color 0.2s ease !important;
-    }
-
-    [data-testid="stButton"] button[kind="secondary"]:hover {
-        background-color: rgba(255, 255, 255, 0.1) !important;
-    }
-
-    [data-testid="stButton"] button[kind="secondary"]:active {
-        background-color: rgba(255, 255, 255, 0.2) !important;
-    }
     .time-display {
         display: flex;
         align-items: center;
@@ -248,9 +226,7 @@ def main():
     # Section 1: Frame Explorer
     st.header("Explore the Data")
 
-    # Initialize playback state
-    if 'playing' not in st.session_state:
-        st.session_state.playing = False
+    # Initialize frame navigation state
     if 'current_frame' not in st.session_state:
         st.session_state.current_frame = 0
     if 'frame_slider' not in st.session_state:
@@ -264,27 +240,17 @@ def main():
         total_frames = len(data['frames'])
         st.session_state.current_frame = max(0, min(st.session_state.current_frame, total_frames - 1))
 
-        if not st.session_state.playing:
-            if st.session_state.frame_slider != st.session_state.current_frame:
-                st.session_state.current_frame = st.session_state.frame_slider
-                st.session_state.frame_input = st.session_state.current_frame + 1
-                st.session_state.frame_input_last = st.session_state.frame_input
-            elif st.session_state.frame_input != st.session_state.frame_input_last:
-                try:
-                    desired_frame = int(st.session_state.frame_input) - 1
-                except (TypeError, ValueError):
-                    desired_frame = st.session_state.current_frame
-                st.session_state.current_frame = max(0, min(desired_frame, total_frames - 1))
-                st.session_state.frame_slider = st.session_state.current_frame
-                st.session_state.frame_input_last = st.session_state.frame_input
-
-        if st.session_state.playing:
-            if st.session_state.current_frame < total_frames - 1:
-                st.session_state.current_frame += 1
-            else:
-                st.session_state.playing = False
-            st.session_state.frame_slider = st.session_state.current_frame
+        if st.session_state.frame_slider != st.session_state.current_frame:
+            st.session_state.current_frame = st.session_state.frame_slider
             st.session_state.frame_input = st.session_state.current_frame + 1
+            st.session_state.frame_input_last = st.session_state.frame_input
+        elif st.session_state.frame_input != st.session_state.frame_input_last:
+            try:
+                desired_frame = int(st.session_state.frame_input) - 1
+            except (TypeError, ValueError):
+                desired_frame = st.session_state.current_frame
+            st.session_state.current_frame = max(0, min(desired_frame, total_frames - 1))
+            st.session_state.frame_slider = st.session_state.current_frame
             st.session_state.frame_input_last = st.session_state.frame_input
 
         frame_idx = st.session_state.current_frame
@@ -307,18 +273,7 @@ def main():
             st.image(frame_data['depth_colorized'], caption=frame_label, use_container_width=True)
 
         # Video player controls UNDER the frames
-        col_play, col_slider, col_time = st.columns([1, 10, 2])
-
-        with col_play:
-            # YouTube-style play/pause button
-            if st.session_state.playing:
-                # Pause icon (two vertical bars)
-                btn = st.button("⏸", key="play_btn", help="Pause")
-            else:
-                # Play icon (triangle)
-                btn = st.button("▶", key="play_btn", help="Play")
-            if btn:
-                st.session_state.playing = not st.session_state.playing
+        col_slider, col_time = st.columns([10, 2])
 
         with col_slider:
             st.slider(
@@ -350,10 +305,6 @@ def main():
                     unsafe_allow_html=True
                 )
 
-        # Auto-advance when playing
-        if st.session_state.playing:
-            time.sleep(1/30)  # ~30 fps
-            st.rerun()
     else:
         col1, col2 = st.columns(2)
         with col1:
