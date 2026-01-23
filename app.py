@@ -253,32 +253,39 @@ def main():
         st.session_state.playing = False
     if 'current_frame' not in st.session_state:
         st.session_state.current_frame = 0
+    if 'frame_slider' not in st.session_state:
+        st.session_state.frame_slider = 0
+    if 'frame_input' not in st.session_state:
+        st.session_state.frame_input = 1
+    if 'frame_input_last' not in st.session_state:
+        st.session_state.frame_input_last = 1
 
     if data and 'frames' in data and len(data['frames']) > 0:
         total_frames = len(data['frames'])
-        if st.session_state.current_frame >= total_frames:
-            st.session_state.current_frame = total_frames - 1
-        if st.session_state.current_frame < 0:
-            st.session_state.current_frame = 0
+        st.session_state.current_frame = max(0, min(st.session_state.current_frame, total_frames - 1))
 
-        # Detect user changes to the number_input widget:
-        # frame_input is updated by Streamlit when the user changes the widget (before rerun),
-        # frame_input_last holds the value we set on the previous render (line below widget).
-        if 'frame_input' in st.session_state and 'frame_input_last' in st.session_state:
-            if st.session_state.frame_input != st.session_state.frame_input_last:
+        if not st.session_state.playing:
+            if st.session_state.frame_slider != st.session_state.current_frame:
+                st.session_state.current_frame = st.session_state.frame_slider
+                st.session_state.frame_input = st.session_state.current_frame + 1
+                st.session_state.frame_input_last = st.session_state.frame_input
+            elif st.session_state.frame_input != st.session_state.frame_input_last:
                 try:
                     desired_frame = int(st.session_state.frame_input) - 1
                 except (TypeError, ValueError):
                     desired_frame = st.session_state.current_frame
-                if desired_frame != st.session_state.current_frame:
-                    st.session_state.current_frame = max(0, min(desired_frame, total_frames - 1))
-                    st.session_state.playing = False
+                st.session_state.current_frame = max(0, min(desired_frame, total_frames - 1))
+                st.session_state.frame_slider = st.session_state.current_frame
+                st.session_state.frame_input_last = st.session_state.frame_input
 
         if st.session_state.playing:
             if st.session_state.current_frame < total_frames - 1:
                 st.session_state.current_frame += 1
             else:
                 st.session_state.playing = False
+            st.session_state.frame_slider = st.session_state.current_frame
+            st.session_state.frame_input = st.session_state.current_frame + 1
+            st.session_state.frame_input_last = st.session_state.frame_input
 
         frame_idx = st.session_state.current_frame
         frame_data = data['frames'][frame_idx]
@@ -318,21 +325,19 @@ def main():
                 "Frame",
                 0,
                 total_frames - 1,
-                frame_idx,
-                key="current_frame",
+                st.session_state.frame_slider,
+                key="frame_slider",
                 label_visibility="collapsed"
             )
 
         with col_time:
             time_cols = st.columns([1, 1], gap="small")
             with time_cols[0]:
-                st.session_state.frame_input = frame_idx + 1
-                st.session_state.frame_input_last = frame_idx + 1
                 st.number_input(
                     "Frame #",
                     min_value=1,
                     max_value=total_frames,
-                    value=frame_idx + 1,
+                    value=st.session_state.frame_input,
                     step=1,
                     key="frame_input",
                     label_visibility="collapsed"
