@@ -1,6 +1,6 @@
 # MicroAGI00 Quality Validator
 
-A Streamlit DOkashboard to poke around MicroAGI's data and see if their quality claims actually hold up
+A Streamlit Dashboard to poke around MicroAGI's data and see if their quality claims actually hold up
 ## Features
 
 - **Frame Explorer**: Browse synchronized RGB and depth frames with a scrubber
