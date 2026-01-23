@@ -7,8 +7,6 @@ import numpy as np
 import cv2
 from typing import List, Dict, Any, Optional, Tuple
 from dataclasses import dataclass
-import pandas as pd
-
 from data_loader import PairedFrame, IMUReading
 
 

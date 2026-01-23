@@ -4,7 +4,6 @@ A web tool to verify MicroAGI's data quality claims.
 """
 
 import streamlit as st
-import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 from pathlib import Path
