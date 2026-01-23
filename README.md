@@ -67,54 +67,6 @@ microagi-validator/
 └── README.md
 ```
 
-## Data Processing Pipeline
-
-1. **inspect_mcap.py**: Examines MCAP file structure (topics, schemas, message formats)
-2. **data_loader.py**: Extracts RGB frames, depth frames, and IMU data
-3. **metrics.py**: Computes quality metrics (blur, depth, sync, gaps, IMU continuity)
-4. **preprocess.py**: Runs the full pipeline and creates cached data
-
-## Deploying to Streamlit Cloud
-
-1. Push your repo to GitHub
-2. Go to [share.streamlit.io](https://share.streamlit.io)
-3. Connect your GitHub account
-4. Select your repository and `app.py`
-5. Deploy!
-
-**Note**: For Streamlit Cloud deployment, you must pre-generate the cache file (`data/metrics_cache.pkl`) locally, as the MCAP file is too large to process on the cloud. Use the `--demo` option for testing or generate real cache from your MCAP file.
-
-## Command Reference
-
-### Inspect MCAP File
-```bash
-python inspect_mcap.py --mcap-path /path/to/file.mcap
-python inspect_mcap.py --download  # Download from HuggingFace
-```
-
-### Preprocess Data
-```bash
-python preprocess.py --demo                      # Create demo data
-python preprocess.py --download                  # Download and process
-python preprocess.py --mcap-path /path/to.mcap   # Process local file
-python preprocess.py --mcap-path file.mcap --sample-every 5  # More frames
-```
-
-### Test Data Loader
-```bash
-python data_loader.py --mcap-path /path/to/file.mcap --max-frames 10
-```
-
-## Quality Claims Validated
-
-| # | MicroAGI Claim | Metric | Pass Criteria |
-|---|----------------|--------|---------------|
-| 1 | Tight RGB↔Depth sync | Median sync delta | < 5ms |
-| 2 | Motion blur detection | % acceptable sharpness | > 90% |
-| 3 | Depth sanity | Average depth coverage | > 85% |
-| 4 | Frame drop detection | Number of dropped frames | 0 |
-| 5 | IMU continuity | % continuous readings | > 95% |
-
 ## License
 
 MIT
