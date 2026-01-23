@@ -1,0 +1,58 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Data files (too large for git)
+data/*.mcap
+data/*.pkl
+data/frames/
+data/raw_mcaps/
+data/.cache/
+data/**/*.mcap
+data/**/*.pkl
+
+# But KEEP the metrics cache (needed for Streamlit Cloud deployment)
+!data/metrics_cache.pkl
+
+# Keep the data directory structure
+!data/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Local config
+.env
+.env.local
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Claude instructions
+CLAUDE.md
+claude.md
