@@ -1,6 +1,6 @@
 """
-MicroAGI00 Quality Validator
-A web tool to verify MicroAGI's data quality claims.
+Human Archive Dashboard
+A web tool to verify Human Archive data quality claims.
 """
 
 import streamlit as st
@@ -14,113 +14,162 @@ from datetime import datetime
 
 # Page configuration
 st.set_page_config(
-    page_title="MicroAGI00 Quality Validator",
+    page_title="Human Archive Dashboard",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# Custom CSS with SF Pro (Mac system font) and MicroAGI-style background
+# Custom CSS — Human Archive black & white theme with Inter font
 st.markdown("""
 <style>
-    /* Intermingled black and red background */
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    /* Pure black background */
     .stApp {
-        background:
-            radial-gradient(ellipse at 20% 80%, rgba(139, 0, 0, 0.4) 0%, transparent 50%),
-            radial-gradient(ellipse at 80% 20%, rgba(180, 0, 0, 0.3) 0%, transparent 45%),
-            radial-gradient(ellipse at 40% 40%, rgba(100, 0, 0, 0.25) 0%, transparent 40%),
-            radial-gradient(ellipse at 70% 70%, rgba(150, 20, 20, 0.35) 0%, transparent 50%),
-            radial-gradient(ellipse at 10% 30%, rgba(120, 0, 0, 0.2) 0%, transparent 35%),
-            linear-gradient(180deg, #0a0a0a 0%, #111111 50%, #0a0a0a 100%);
-        background-attachment: fixed;
+        background: #000000;
     }
 
-    /* Make main content area slightly transparent to show background */
     .main .block-container {
-        background: rgba(10, 10, 10, 0.85);
-        border-radius: 12px;
+        background: #000000;
+        border-radius: 0;
         padding: 2rem;
     }
 
-    /* Apply SF Pro (Mac system font) globally */
+    /* Inter font globally */
     html, body, [class*="css"] {
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif !important;
         color: #ffffff;
     }
 
     h1, h2, h3, h4, h5, h6 {
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
         font-weight: 600 !important;
         color: #ffffff !important;
     }
 
     .stMarkdown, .stText, p, span, div {
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Helvetica, Arial, sans-serif !important;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    }
+
+    /* Links in cyan accent (#09f) */
+    a {
+        color: #0099ff !important;
+    }
+    a:hover {
+        color: #33aaff !important;
+    }
+
+    /* Dividers */
+    hr {
+        border-color: #222 !important;
     }
 
     .metric-card {
-        background-color: rgba(38, 39, 48, 0.8);
-        border-radius: 10px;
+        background-color: #191919;
+        border: 1px solid #222;
+        border-radius: 3px;
         padding: 20px;
         margin: 10px 0;
     }
     .pass-badge {
-        background-color: #4CAF50;
-        color: white;
+        background-color: #ffffff;
+        color: #000000;
         padding: 5px 15px;
-        border-radius: 20px;
+        border-radius: 3px;
         font-weight: 600;
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif !important;
+        font-family: 'Inter', sans-serif !important;
     }
     .fail-badge {
-        background-color: #f44336;
-        color: white;
+        background-color: #333333;
+        color: #ffffff;
         padding: 5px 15px;
-        border-radius: 20px;
+        border-radius: 3px;
         font-weight: 600;
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif !important;
+        font-family: 'Inter', sans-serif !important;
+        border: 1px solid #555;
     }
     .live-metric {
-        background-color: rgba(38, 39, 48, 0.8);
+        background-color: #191919;
+        border: 1px solid #222;
         padding: 15px;
-        border-radius: 10px;
+        border-radius: 3px;
     }
     .live-metric-label {
         font-size: 0.9rem;
-        color: #cfcfcf;
+        color: #999999;
         margin-bottom: 6px;
     }
     .live-metric-value {
         font-size: 1.6rem;
         font-weight: 600;
         line-height: 1.2;
+        color: #ffffff;
     }
     .live-metric-status {
         font-size: 0.9rem;
         margin-top: 4px;
     }
     .stMetric {
-        background-color: rgba(38, 39, 48, 0.8);
+        background-color: #191919;
+        border: 1px solid #222;
         padding: 15px;
-        border-radius: 10px;
+        border-radius: 3px;
     }
 
     /* Metric labels and values */
     [data-testid="stMetricLabel"], [data-testid="stMetricValue"] {
-        font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif !important;
+        font-family: 'Inter', sans-serif !important;
     }
 
     /* Sidebar styling */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0a0a0a 0%, #1a0a0a 100%);
+        background: #000000;
+        border-right: 1px solid #222;
+    }
+
+    /* Buttons — minimal white on black */
+    .stButton > button {
+        background-color: #000000;
+        color: #ffffff;
+        border: 1px solid #222;
+        border-radius: 3px;
+        font-family: 'Inter', sans-serif !important;
+        font-weight: 500;
+    }
+    .stButton > button:hover {
+        background-color: #191919;
+        border-color: #444;
+        color: #ffffff;
+    }
+
+    /* Download buttons */
+    .stDownloadButton > button {
+        background-color: #000000;
+        color: #ffffff;
+        border: 1px solid #222;
+        border-radius: 3px;
+        font-family: 'Inter', sans-serif !important;
+        font-weight: 500;
+    }
+    .stDownloadButton > button:hover {
+        background-color: #191919;
+        border-color: #444;
+        color: #ffffff;
+    }
+
+    /* Slider track */
+    .stSlider [data-baseweb="slider"] {
+        margin-top: 0;
     }
 
     .time-display {
         display: flex;
         align-items: center;
         height: 100%;
-        font-weight: 600;
+        font-weight: 500;
         font-size: 0.95rem;
-        color: #e6e6e6;
+        color: #999999;
+        font-family: 'Inter', sans-serif !important;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -187,7 +236,7 @@ def estimate_frame_gap_metrics(frame_deltas_ms, gap_threshold_multiplier: float 
 
 def main():
     # Header
-    st.title("MicroAGI00 Quality Validator")
+    st.title("Human Archive Dashboard")
     st.markdown("*Can you trust our data? Verify it yourself.*")
     st.markdown("---")
 
@@ -267,10 +316,10 @@ def main():
         frame_label = f"Sample {frame_idx + 1} (Frame {original_index}) @ {elapsed_s:.3f}s"
         with col1:
             st.subheader("RGB Frame")
-            st.image(frame_data['rgb'], caption=frame_label, use_container_width=True)
+            st.image(frame_data['rgb'], caption=frame_label, use_column_width=True)
         with col2:
             st.subheader("Depth Frame")
-            st.image(frame_data['depth_colorized'], caption=frame_label, use_container_width=True)
+            st.image(frame_data['depth_colorized'], caption=frame_label, use_column_width=True)
 
         # Video player controls UNDER the frames
         col_slider, col_time = st.columns([10, 2])
@@ -507,7 +556,7 @@ def main():
         st.download_button(
             "Download JSON Report",
             report_json or "",
-            "microagi_validation_report.json",
+            "human_archive_report.json",
             "application/json",
             use_container_width=True,
             disabled=not can_export
@@ -517,7 +566,7 @@ def main():
         st.download_button(
             "Download HTML Report",
             html_report or "",
-            "microagi_validation_report.html",
+            "human_archive_report.html",
             "text/html",
             use_container_width=True,
             disabled=not can_export
@@ -528,7 +577,7 @@ def main():
     st.markdown("""
     <div style='text-align: center; color: #888;'>
         <p>Data source: <a href="https://huggingface.co/datasets/MicroAGI-Labs/MicroAGI00">MicroAGI-Labs/MicroAGI00</a></p>
-        <p>Built with Streamlit | MicroAGI00 Quality Validator</p>
+        <p>Built with Streamlit | Human Archive Dashboard</p>
     </div>
     """, unsafe_allow_html=True)
 
